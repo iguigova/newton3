@@ -124,4 +124,4 @@ curl -s localhost:8000/users/bob/behavior-score
 
 ## Licence
 
-MIT, in [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
