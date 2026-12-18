@@ -219,3 +219,9 @@ __marimo__/
 
 # The session history: journal.sh writes it, and it stays on this machine
 .claude/session_history.md
+
+# Secrets never enter git.
+.secrets/
+.env.*
+.ssh/
+!.env.example
