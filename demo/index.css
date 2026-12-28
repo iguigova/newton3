@@ -4,7 +4,6 @@
    brand.css sets. */
 
 :root {
-  --line: light-dark(#767676, #8a8a8a);
   --bad: light-dark(#b3261e, #f08a80);
 }
 
@@ -13,11 +12,8 @@
 
 .status { color: var(--muted); }
 
-button, select, input { font: inherit; color: var(--ink); background: var(--bg); }
-button, select, input { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; }
-button { color: var(--link); cursor: pointer; }
-button:hover { border-color: var(--link); }
-button:disabled { color: var(--muted); cursor: progress; }
+select, input { font: inherit; color: var(--ink); background: var(--bg); }
+select, input { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; }
 button[aria-pressed="true"] { border-color: var(--link); font-weight: 700; }
 
 .presets, .add, .commands { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
