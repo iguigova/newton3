@@ -1,5 +1,8 @@
 // The page's live parts. demo/worker.js runs the repo's own Python on
-// Pyodide, and demo/page.py answers for the engine; this file asks and draws.
+// Pyodide, and demo/page.py answers for the engine; this file asks and draws,
+// with demo/pictures.js for the small pictures.
+
+import { fadePicture, leftPicture, logPicture, sumPicture } from './pictures.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -17,6 +20,12 @@ worker.onmessage = ({ data: { id, result, error } }) => {
   const { resolve, reject } = waiting.get(id);
   waiting.delete(id);
   if (error === undefined) resolve(result); else reject(new Error(error));
+};
+// The worker itself did not start, such as when Pyodide cannot be fetched, so
+// no call will ever be answered.
+worker.onerror = () => {
+  waiting.forEach(({ reject }) => reject(new Error('Python could not be fetched')));
+  waiting.clear();
 };
 const call = (name, ...args) => new Promise((resolve, reject) => {
   const id = ++calls;
@@ -38,6 +47,47 @@ const terms = ({ base, impacts, cap_adjustment: cap, score, tier }) => [
   Object.assign(term(tier, String(score), 'the score'), { className: 'total' }),
 ];
 
+// The ranking: each person with their score, and a tick on whoever gets the space.
+const place = ({ user, score, allocated }) => el('div', { className: allocated ? 'first' : '' },
+  el('span', {}, user), el('b', {}, String(score)), el('span', {}, ...(allocated ? ['✓', el('span', { className: 'sr' }, ' gets the space')] : [])));
+const drawAllocation = ranked => {
+  $('ranked').replaceChildren(...ranked.map(place));
+  $('reason').textContent = `${ranked[1].user}: ${ranked[1].reason}.`;
+};
+
+const drawAge = (title, picture, figure, note) =>
+  el('div', {}, el('h3', {}, title), picture, el('b', {}, figure), el('p', {}, note));
+
+// Every picture's outline, in place until the engine answers.
+const drawOutlines = () => {
+  const plain = new Map([['any', { window: 1, weight: 1 }]]);
+  $('log').replaceChildren(logPicture([], plain, 1));
+  $('fade').replaceChildren(fadePicture(['any', 0], plain));
+  $('adding').replaceChildren(sumPicture({ impacts: [] }));
+  $('ranked').replaceChildren(...['first', 'second', 'third'].map(user => place({ user, score: '–' })));
+  $('reason').textContent = 'Why the space went to someone else.';
+  $('ages').replaceChildren(...['Today', 'Half way', 'At the end'].map(title => drawAge(title, leftPicture(0, 1), '–', 'its points')));
+};
+
+// The same event on its first day, half way through its window and at the end.
+const drawAges = async (kind, config) => {
+  const ages = [['Today', 0], ['Half way', kind.window / 2], ['At the end', kind.window]];
+  const answers = await Promise.all(ages.map(([, days]) => call('score', { config, events: [[kind.type, days]] })));
+  $('fading').textContent = `One ${kind.name.replaceAll('_', ' ')} as it gets older`;
+  $('ages').replaceChildren(...ages.map(([title, days], i) => {
+    const points = answers[i].impacts[0]?.points ?? 0;
+    return drawAge(title, leftPicture(points, kind.weight), points ? signed(points) : '0', days ? `${days} days later` : 'the day it happens');
+  }));
+};
+
+// The highest score the policy allows, against where the top tier starts.
+const drawReach = ({ base, reward_cap: cap }, [floor, tier]) => {
+  const highest = base + cap;
+  $('reach').textContent = highest < floor
+    ? `Not under this policy. Everyone starts at ${base} and rewards add ${cap} at most, so ${highest} is as high as it goes. ${tier} starts at ${floor}.`
+    : `Under this policy, yes. Rewards can take a score from ${base} to ${highest}, and ${tier} starts at ${floor}.`;
+};
+
 // The engine: a list of events, each a type and a number of days ago, and
 // the tenant policy; every change asks the engine for the score again, and
 // only the answer to the latest change is drawn.
@@ -46,12 +96,24 @@ const engine = policy => {
   const longest = Math.max(...policy.events.map(e => e.window));
   const config = { ...policy.config };
   let events = [];
+  let whose = '';
   let latest = 0;
+
+  const drawSteps = (result, ranked) => {
+    $('log').replaceChildren(logPicture(events, kinds, longest));
+    $('fade').replaceChildren(...events.slice(0, 1).map(e => fadePicture(e, kinds)));
+    $('adding').replaceChildren(sumPicture(result));
+    drawAllocation(ranked);
+    drawReach(config, policy.tiers[0]);
+  };
 
   const draw = async () => {
     const asked = ++latest;
-    const result = await call('score', { config, events });
+    const [result, ranked] = await Promise.all([
+      call('score', { config, events }),
+      call('allocation', { config, users: { ...policy.users, [whose]: events } })]);
     if (asked !== latest) return;
+    drawSteps(result, ranked);
     const sum = terms(result);
     $('parts').replaceChildren(...sum);
     $('parts').classList.toggle('many', sum.length > LARGE_TERMS);
@@ -89,6 +151,7 @@ const engine = policy => {
 
   const pick = (button, list) => {
     events = list.map(e => [...e]);
+    whose = button.textContent.includes(' ') ? 'carpooler' : button.textContent;
     $('whose').textContent = button.textContent.includes(' ') ? 'Five carpools, so the cap bites' : `${button.textContent[0].toUpperCase()}${button.textContent.slice(1)}’s score`;
     for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b === button));
     show();
@@ -123,6 +186,7 @@ const engine = policy => {
     field('escalation', 'Escalation', 0.1), field('offence_override', 'Offences to rank last (blank: off)', 1, true));
 
   pick($('presets').children[presets.findIndex(([name]) => name === 'bob')], policy.users.bob);
+  return drawAges(policy.events.toSorted((a, b) => b.weight - a.weight)[0], config);
 };
 
 // The commands: each runs the repo's own module, as `python -m` would.
@@ -144,9 +208,9 @@ const commands = () => {
   return go(buttons[0]);
 };
 
+drawOutlines();
 call('policy').then(policy => {
   $('status').hidden = true;
   $('engine').hidden = false;
-  engine(policy);
-  return commands();
+  return Promise.all([engine(policy), commands()]);
 }).catch(e => { $('status').textContent = `The engine did not load: ${e.message}.`; });

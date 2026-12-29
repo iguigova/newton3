@@ -12,13 +12,14 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from newton import Config, Event, EventType, evaluate, is_force_last
+from newton.allocate import decide, to_candidate
 from newton.app import CONFIG, DEMO_USERS, seed
 from newton.config import DEFAULT_WEIGHTS, DEFAULT_WINDOWS
 
 
 def policy() -> str:
-    """The enabled events with their weights and windows, the API's policy,
-    and the API's demo users' events as days before now."""
+    """The enabled events with their weights and windows, the API's policy
+    with its tiers, and the API's demo users' events as days before now."""
     now = datetime.now(timezone.utc)
     store = seed(now)
     return json.dumps(
@@ -39,6 +40,7 @@ def policy() -> str:
                 "escalation": CONFIG.escalation,
                 "offence_override": CONFIG.offence_override,
             },
+            "tiers": [[floor, tier.value] for floor, tier in CONFIG.tiers],
             "users": {
                 u: [
                     [e.type.name, round((now - e.at) / timedelta(days=1))]
@@ -50,15 +52,20 @@ def policy() -> str:
     )
 
 
+def log(user: str, events: list[list], now: datetime) -> list[Event]:
+    """The page's [type, days before now] pairs, as one user's events."""
+    return [
+        Event(user, EventType[t], now - timedelta(days=d), f"{user}{i}")
+        for i, (t, d) in enumerate(events)
+    ]
+
+
 def score(request: str) -> str:
     """Score one user's events, each given as [type, days before now]."""
     asked = json.loads(request)
     now = datetime.now(timezone.utc)
     config = Config(**asked["config"])
-    events = [
-        Event("you", EventType[t], now - timedelta(days=d), f"e{i}")
-        for i, (t, d) in enumerate(asked["events"])
-    ]
+    events = log("you", asked["events"], now)
     result = evaluate(events, config, now=now)
     impacts = [
         {
@@ -81,6 +88,29 @@ def score(request: str) -> str:
             "impacts": impacts,
             "force_last": is_force_last(events, config, now=now),
         }
+    )
+
+
+def allocation(request: str) -> str:
+    """Give one space to one of several users of equal priority: best first,
+    each with their score, whether they got it, and the engine's reason."""
+    asked = json.loads(request)
+    now = datetime.now(timezone.utc)
+    config = Config(**asked["config"])
+    candidates = {
+        u: to_candidate(u, log(u, events, now), config, now=now)
+        for u, events in asked["users"].items()
+    }
+    return json.dumps(
+        [
+            {
+                "user": d.user_id,
+                "score": candidates[d.user_id].score,
+                "allocated": d.allocated,
+                "reason": d.reason,
+            }
+            for d in decide(candidates.values(), capacity=1)
+        ]
     )
 
 
