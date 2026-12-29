@@ -1,42 +1,31 @@
-/* The page's own rules, over brand.css: the steps, the engine with its
-   events and trace, and the commands with their output. */
+/* The page's own rules, over brand.css: the sum, the events that make it, and
+   the commands with their output. */
 
-.flow { padding-left: 1.4em; }
-.flow li { margin: 4px 0; }
+.stage { text-align: center; min-height: 380px; }
+.parts { --part: clamp(76px, 12cqi, 116px); --figure: clamp(24px, 6cqi, 60px); gap: 0 clamp(6px, 2cqi, 24px); }
+.parts.many { --part: 78px; --figure: clamp(20px, 3cqi, 30px); gap: 0 10px; }
+.parts .part { min-height: 64px; max-width: 130px; font-size: 16px; }
+.parts li:not(.total) b { color: var(--ink); }
+@media (max-width: 640px) { .parts { --part: 58px; } .parts .part { max-width: 76px; font-size: 14px; } }
+.whose { font: 700 20px/1.3 var(--head); margin: 0 auto 12px; }
+.status { color: var(--muted); margin: 80px auto; }
+.sum { font-family: var(--mono); font-size: 13px; margin: 28px auto 20px; }
+.flag { color: var(--bad); font-weight: 700; margin-inline: auto; }
+.flag:empty { display: none; }
 
-.status { color: var(--muted); }
-
-select, input { font: inherit; color: var(--ink); background: var(--bg); }
-select, input { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; }
 button[aria-pressed="true"] { border-color: var(--link); font-weight: 700; }
+.presets, .add, .commands { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.presets { justify-content: center; }
 
-.presets, .add, .commands { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
-
-.events { list-style: none; padding: 0; margin: 0 0 10px; max-width: none; }
+.events { list-style: none; padding: 0; margin: 0 0 10px; max-width: 900px; }
 .events li { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 4.5em 44px; gap: 8px; align-items: center; margin: 0 0 6px; }
-.events input[type="range"] { padding: 0; border: 0; accent-color: var(--link); }
 .events output { text-align: right; font-family: var(--mono); font-size: 13px; }
 .events .remove { padding: 0; }
 .events .empty { display: block; color: var(--muted); }
 
-.policy { margin: 0 0 12px; }
-.policy summary { cursor: pointer; color: var(--link); min-height: 24px; }
-.fields { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
+.fields { display: flex; flex-wrap: wrap; gap: 10px 14px; }
 .fields label { display: flex; flex-direction: column; gap: 2px; }
 .fields input { width: 8em; }
-
-.result { border: 1px solid var(--hair); border-radius: 3px; padding: 10px 12px; }
-.score { margin: 0; font-family: var(--head); }
-#score { font-size: 40px; color: var(--title); }
-.tier { color: var(--muted); }
-.flag { color: var(--bad); font-weight: 700; margin: 0 0 6px; }
-.flag:empty { display: none; }
-.trace { border-collapse: collapse; font-size: 14px; margin: 6px 0; }
-.trace th, .trace td { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--hair); }
-.trace th { color: var(--muted); font-weight: 400; }
-.trace .r { text-align: right; font-family: var(--mono); }
-.trace .gone td { color: var(--muted); }
-.sum { font-family: var(--mono); font-size: 13px; margin: 6px 0 0; }
 
 .out { min-height: 6em; max-height: 32em; overflow: auto; white-space: pre; }
 .out:empty { display: none; }

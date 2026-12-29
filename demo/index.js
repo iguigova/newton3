@@ -24,6 +24,20 @@ const call = (name, ...args) => new Promise((resolve, reject) => {
   worker.postMessage({ id, name, args });
 });
 
+// The most terms a sum holds and still fits the page in large figures.
+const LARGE_TERMS = 5;
+
+// The sum as a row of parts: the base, each event, the cap when it bites, and
+// the score they come to.
+const term = (part, figure, note) => el('li', {}, el('span', { className: 'part' }, part), el('b', {}, figure), el('i', {}, note));
+const ago = days => (days < 0.5 ? 'today' : `${days.toFixed(0)} day${Math.round(days) === 1 ? '' : 's'} ago`);
+const terms = ({ base, impacts, cap_adjustment: cap, score, tier }) => [
+  term('Everyone', String(base), 'where a score starts'),
+  ...impacts.map(i => term(i.name.replaceAll('_', ' '), signed(i.points), ago(i.days))),
+  ...(cap ? [term('Reward cap', signed(cap), 'rewards stop here')] : []),
+  Object.assign(term(tier, String(score), 'the score'), { className: 'total' }),
+];
+
 // The engine: a list of events, each a type and a number of days ago, and
 // the tenant policy; every change asks the engine for the score again, and
 // only the answer to the latest change is drawn.
@@ -38,12 +52,11 @@ const engine = policy => {
     const asked = ++latest;
     const result = await call('score', { config, events });
     if (asked !== latest) return;
-    $('score').textContent = result.score;
-    $('tier').textContent = result.tier;
+    const sum = terms(result);
+    $('parts').replaceChildren(...sum);
+    $('parts').classList.toggle('many', sum.length > LARGE_TERMS);
     $('flag').textContent = result.force_last
       ? `Ranked last whatever the score: ${config.offence_override} or more offences in the override window.` : '';
-    $('trace').replaceChildren(...result.impacts.map(i => el('tr', {},
-      el('td', {}, i.name), el('td', { className: 'r' }, i.days.toFixed(0)), el('td', { className: 'r' }, signed(i.points)))));
     const parts = [`base ${result.base}`, ...result.impacts.map(i => signed(i.points))];
     if (result.cap_adjustment) parts.push(`${signed(result.cap_adjustment)} cap`);
     const gone = events.length - result.impacts.length;
@@ -76,6 +89,7 @@ const engine = policy => {
 
   const pick = (button, list) => {
     events = list.map(e => [...e]);
+    $('whose').textContent = button.textContent.includes(' ') ? 'Five carpools, so the cap bites' : `${button.textContent[0].toUpperCase()}${button.textContent.slice(1)}’s score`;
     for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b === button));
     show();
   };
