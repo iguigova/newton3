@@ -12,7 +12,7 @@
   --dim: var(--muted); --line: var(--hair); --accent: var(--link);
   --term: var(--panel);
   --panel2: light-dark(#fafafa, #1f1f1f); --field: light-dark(#767676, #8a8a8a);
-  --warn: light-dark(#8f5a00, #d29922); --bad: light-dark(#b91c1c, #f85149);
+  --warn: light-dark(#8f5a00, #d29922);
   --plat: light-dark(#475569, #b6c2cf); --gold: light-dark(#7a5d00, #d4af37);
   --silver: light-dark(#5b6670, #9aa5b1); --bronze: light-dark(#9a4f12, #cd7f32);
 }

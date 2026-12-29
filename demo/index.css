@@ -1,11 +1,5 @@
 /* The page's own rules, over brand.css: the steps, the engine with its
-   events and trace, and the commands with their output. A colour that
-   differs by theme is light-dark(light, dark), which follows the theme
-   brand.css sets. */
-
-:root {
-  --bad: light-dark(#b3261e, #f08a80);
-}
+   events and trace, and the commands with their output. */
 
 .flow { padding-left: 1.4em; }
 .flow li { margin: 4px 0; }
@@ -38,7 +32,6 @@ button[aria-pressed="true"] { border-color: var(--link); font-weight: 700; }
 .flag { color: var(--bad); font-weight: 700; margin: 0 0 6px; }
 .flag:empty { display: none; }
 .trace { border-collapse: collapse; font-size: 14px; margin: 6px 0; }
-.trace caption { text-align: left; color: var(--muted); }
 .trace th, .trace td { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--hair); }
 .trace th { color: var(--muted); font-weight: 400; }
 .trace .r { text-align: right; font-family: var(--mono); }
