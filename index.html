@@ -22,17 +22,12 @@
   <main>
     <section class="stage" aria-labelledby="apart">
       <h2 class="sr" id="apart">A score taken apart</h2>
-      <p class="whose" id="whose">A score</p>
-      <div class="scroll" tabindex="0" role="region" aria-label="The score and what it is made of">
-        <ol class="parts" id="parts">
-          <li><span class="part">Everyone</span><b>–</b><i>where a score starts</i></li>
-          <li><span class="part">an event</span><b>–</b><i>its points today</i></li>
-          <li><span class="part">another</span><b>–</b><i>its points today</i></li>
-          <li class="total"><span class="part">Tier</span><b>–</b><i>the score</i></li>
-        </ol>
-      </div>
-      <p id="status" class="status" role="status">Python is loading, and then it works these out.</p>
+      <p id="status" class="status" role="status">Loading Python and the engine…</p>
       <div id="engine" hidden>
+        <p class="whose" id="whose"></p>
+        <div class="scroll" tabindex="0" role="region" aria-label="The score and what it is made of">
+          <ol class="parts" id="parts"></ol>
+        </div>
         <p id="sum" class="sum" aria-live="polite"></p>
         <p id="flag" class="flag"></p>
         <div class="presets" role="group" aria-label="Whose score" id="presets"></div>
@@ -50,9 +45,9 @@
       </section>
     </div>
 
-    <section class="ground">
+    <section>
       <h2>Change what happened</h2>
-      <p>Add an event, or slide one back in time and watch its points fade. The pictures below follow.</p>
+      <p>Add an event, or slide one back in time and watch its points fade.</p>
       <div class="add" role="group" aria-label="Add an event" id="add"></div>
       <ul id="events" class="events" aria-label="Events"></ul>
       <details class="policy">
@@ -64,32 +59,11 @@
     <section>
       <h2>From an event to a decision</h2>
       <ol class="steps">
-        <li><figure id="log"></figure><h3>It goes in the log</h3><p>Rewards stand above the line and penalties hang below. Today is at the right.</p></li>
-        <li><figure id="fade"></figure><h3>It fades</h3><p>Each event has its own window. The dot is where the first one is now.</p></li>
-        <li><figure id="adding"></figure><h3>The points add up</h3><p>Each part starts where the last one stopped. Rewards are capped.</p></li>
-        <li><figure><div id="ranked" class="ranked"></div></figure><h3>People are ranked</h3><p>By priority first, then by score. Everyone here has the same priority, and the tick marks who gets the space.</p></li>
-        <li><figure><p id="reason" class="reason"></p></figure><h3>Everyone gets a reason</h3><p>In the engine’s own words, for the person who came second.</p></li>
-      </ol>
-    </section>
-
-    <section>
-      <h2 id="fading">One event as it gets older</h2>
-      <div class="beside">
-        <div class="compare" id="ages"></div>
-        <div class="aside">
-          <h3>Can anyone reach Platinum?</h3>
-          <p id="reach">That depends on the policy.</p>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2>Who gets the space</h2>
-      <ol class="tree">
-        <li><p>Has one of them offended too often this month?</p><b>They go last, whatever their score.</b></li>
-        <li><p>Does one have a higher priority?</p><b>They get the space.</b></li>
-        <li><p>Does one have a higher score?</p><b>They get the space.</b></li>
-        <li><b>The tie-break decides, such as a random draw.</b></li>
+        <li><h3>It goes in the log</h3><p>A no-show, a free space taken, an offence or a carpool.</p></li>
+        <li><h3>It fades</h3><p>Each event has its own window. Past it, the event drops out of the sum.</p></li>
+        <li><h3>The points add up</h3><p>Rewards are capped, penalties added, and the sum is kept above the floor.</p></li>
+        <li><h3>People are ranked</h3><p>By priority first, then by score. Repeat offenders can be ranked last.</p></li>
+        <li><h3>Everyone gets a reason</h3><p>The rank, the bracket above, or the score that got the space.</p></li>
       </ol>
     </section>
 
@@ -107,24 +81,22 @@
 
     <section>
       <h2>Use it</h2>
-      <dl class="facts">
-        <dt>Needs</dt><dd>Python 3.10 or later, and pytest for the tests.</dd>
-        <dt>Get it</dt><dd><pre><code>git clone https://github.com/iguigova/newton3 &amp;&amp; cd newton3
-pip install -e . pytest</code></pre></dd>
-        <dt>Run it</dt><dd><pre><code>pytest                          # the tests
+      <p>It needs Python 3.10 or later, and nothing else but pytest for the tests:</p>
+      <pre><code>git clone https://github.com/iguigova/newton3 &amp;&amp; cd newton3
+pip install -e . pytest
+pytest                          # the tests
 python -m newton.cli demo       # a ranking, its decisions and one API response
 python -m newton.app            # the read API on 127.0.0.1:8000
-curl -s localhost:8000/users/bob/behavior-score</code></pre></dd>
-        <dt>Keeps</dt><dd>Nothing. The store is in memory, and the AWS design in the docs isn’t built.</dd>
-        <dt>Read more</dt><dd>The <a href="https://github.com/iguigova/newton3#readme">README</a> and <a href="https://github.com/iguigova/newton3/blob/main/docs/README.md">the docs</a> hold the design, its critique and the open questions.</dd>
-        <dt>Licence</dt><dd><a href="https://github.com/iguigova/newton3/blob/main/LICENSE">MIT</a></dd>
-      </dl>
+curl -s localhost:8000/users/bob/behavior-score</code></pre>
+      <p>The <a href="https://github.com/iguigova/newton3#readme">README</a> and <a href="https://github.com/iguigova/newton3/blob/main/docs/README.md">the docs</a> hold the design, its critique and the open questions.</p>
     </section>
 
     <section>
       <h2>Edges</h2>
       <div class="captions">
+        <div><h3>Nothing is stored</h3><p>The store is in memory. The AWS design is in the docs and not built.</p></div>
         <div><h3>The score moves little</h3><p>With the default windows it barely changes over three months. <code>analysis.impact</code> shows it, and shows a longer memory telling abuse from need.</p></div>
+        <div><h3>No one reaches Platinum</h3><p>Under the default policy, the base plus the reward cap stays below it.</p></div>
         <div><h3>A free space costs a point</h3><p><a href="https://github.com/iguigova/newton3/blob/main/docs/REEVALUATION.md">The re-evaluation</a> argues for dropping that.</p></div>
         <div><h3>Fair detection comes first</h3><p>Ranking offenders last is only as fair as the way offences are found.</p></div>
         <div><h3>The no-show model</h3><p>It sets how many requests to admit, never who.</p></div>
